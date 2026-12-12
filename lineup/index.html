@@ -107,6 +107,7 @@ footer a{color:inherit}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script data-goatcounter="https://acr8y.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header><div class="wrap">
@@ -169,6 +170,9 @@ footer a{color:inherit}
   };
 
   let C, P, META, state, selected = null;
+  function track(path) {
+    try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path, title: path, event: true }); } catch {}
+  }
 
   function localDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function dayIndex(launch) {
@@ -291,6 +295,7 @@ footer a{color:inherit}
       state.done = true; state.won = won;
       if (!won) state.order = P.answer.slice();
       recordStats(won, state.tries.length);
+      track("lineup-" + (won ? "solved-" + state.tries.length : "failed"));
     }
     store.set("lineup-" + P.n, state);
     render();
@@ -341,6 +346,7 @@ footer a{color:inherit}
   function wireResult() {
     $("share").onclick = async () => {
       const text = shareText();
+      track("lineup-share");
       try {
         if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ text }); return; }
         await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere");
