@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lineup: put five countries in order</title>
+<meta name="description" content="A daily geography puzzle. Five countries, one order, four tries.">
+<meta property="og:title" content="Lineup">
+<meta property="og:description" content="A daily geography puzzle. Five countries, one order, four tries.">
+<meta name="theme-color" content="#f5f2ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f5f2ea; --card:#fffdf8; --ink:#1c1e1b; --ink-2:#55574f; --ink-3:#8a8a80;
+  --line:rgba(28,30,27,.10); --line-2:rgba(28,30,27,.18);
+  --accent:#1f4f7a; --accent-ink:#ffffff;
+  --good:#2e7a4d; --good-bg:#e4f0e7; --sel:#e8eef5;
+  --r-ctl:10px; --r-card:14px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:400 16px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+.wrap{width:100%;max-width:440px;margin:0 auto;padding:0 20px}
+
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font:400 30px/1 "Instrument Serif",serif;letter-spacing:-.01em}
+.hdr-btns{display:flex;gap:4px}
+.icon-btn{width:36px;height:36px;border:0;background:transparent;border-radius:var(--r-ctl);display:grid;place-items:center;color:var(--ink-2);cursor:pointer;transition:background-color .15s var(--ease)}
+.icon-btn:hover{background:var(--line)}
+.icon-btn svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+main{flex:1}
+.meta{display:flex;justify-content:space-between;margin-top:24px;font:400 13px/1 "DM Mono",monospace;color:var(--ink-3)}
+h1{font:400 34px/1.1 "Instrument Serif",serif;margin:12px 0 4px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--ink-2);font-size:15px}
+
+.board{position:relative;margin-top:24px;display:grid;grid-template-columns:24px 1fr;gap:0 12px}
+.scale{position:relative;grid-column:1;grid-row:2}
+.scale::before{content:"";position:absolute;left:11px;top:12px;bottom:12px;width:1px;background:var(--line-2)}
+.scale span{position:absolute;left:0;width:24px;text-align:center;font:500 12px/1 "DM Mono",monospace;color:var(--ink-3);background:var(--paper);padding:4px 0}
+.ends{display:flex;justify-content:space-between;grid-column:2;font:400 12px/1 "DM Mono",monospace;color:var(--ink-3);margin-bottom:8px}
+.list{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.row{height:60px;display:flex;align-items:center;gap:12px;padding:0 8px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color .15s var(--ease),border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.row:hover{border-color:var(--line-2)}
+.row.sel{background:var(--sel);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.row.ok{background:var(--good-bg);border-color:rgba(46,122,77,.35);cursor:default}
+.row.done{cursor:default}
+.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.flag{width:40px;height:30px;border-radius:4px;flex:none;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.name{flex:1;min-width:0;font-weight:500;line-height:1.2}
+.name small{display:block;font:400 12px/1.3 "DM Mono",monospace;color:var(--ink-2);margin-top:4px;font-variant-numeric:tabular-nums}
+.moves{display:flex;flex-direction:column;gap:2px}
+.mv{width:32px;height:24px;border:0;background:transparent;border-radius:6px;display:grid;place-items:center;color:var(--ink-3);cursor:pointer}
+.mv:hover{background:var(--line);color:var(--ink)}
+.mv:disabled{visibility:hidden}
+.mv svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tick{width:16px;height:16px;stroke:var(--good);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-right:8px}
+
+.actions{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tries{display:flex;gap:6px}
+.tries i{width:10px;height:10px;border-radius:50%;border:1px solid var(--line-2)}
+.tries i.used{background:var(--ink-3);border-color:var(--ink-3)}
+.hint{font-size:14px;color:var(--ink-3)}
+.btn{height:44px;padding:0 20px;border-radius:var(--r-ctl);border:1px solid transparent;font-weight:500;cursor:pointer;transition:background-color .15s var(--ease),transform .1s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:#18405f}
+.btn-quiet{background:transparent;border-color:var(--line-2)}
+.btn-quiet:hover{background:var(--line)}
+
+.history{margin-top:24px;display:flex;flex-direction:column;gap:6px}
+.history .h{display:flex;gap:4px;align-items:center}
+.history .h b{width:18px;height:18px;border-radius:4px;background:var(--line)}
+.history .h b.g{background:var(--good)}
+.history .h span{margin-left:8px;font:400 12px/1 "DM Mono",monospace;color:var(--ink-3)}
+
+.result{margin-top:24px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card)}
+.result h2{font:400 26px/1.1 "Instrument Serif",serif;margin:0 0 4px}
+.result p{margin:0;color:var(--ink-2);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
+.stat b{display:block;font:500 22px/1.1 "DM Mono",monospace;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--ink-3);line-height:1.3;display:block;margin-top:4px}
+.result .row-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.next{font:400 13px/1 "DM Mono",monospace;color:var(--ink-3);margin-left:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:var(--r-ctl);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+dialog{border:1px solid var(--line);border-radius:var(--r-card);padding:24px;max-width:380px;width:calc(100% - 40px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(28,30,27,.35)}
+dialog h2{font:400 28px/1.1 "Instrument Serif",serif;margin:0 0 12px}
+dialog p,dialog li{font-size:15px;color:var(--ink-2)}
+dialog ol{padding-left:20px;margin:0 0 12px}
+dialog li{margin-bottom:6px}
+dialog .demo{display:flex;gap:4px;margin:4px 0 16px}
+dialog .demo b{width:18px;height:18px;border-radius:4px;background:var(--line)}
+dialog .demo b.g{background:var(--good)}
+
+footer{border-top:1px solid var(--line);margin-top:48px}
+footer .wrap{padding-top:16px;padding-bottom:24px;font-size:12px;color:var(--ink-3)}
+footer a{color:inherit}
+.fade{animation:fade .35s var(--ease) both}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="logo">Lineup</span>
+  <div class="hdr-btns">
+    <button class="icon-btn" id="helpBtn" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg></button>
+  </div>
+</div></header>
+
+<main><div class="wrap" id="app">
+  <div class="meta"><span id="num"></span><span id="date"></span></div>
+  <h1 id="question"></h1>
+  <p class="sub" id="scope"></p>
+  <div class="board">
+    <div class="ends"><span id="endTop"></span></div>
+    <div class="scale" id="scale"></div>
+    <ol class="list" id="list"></ol>
+  </div>
+  <div class="actions" id="actions">
+    <div><div class="tries" id="tries" aria-label="Tries left"></div></div>
+    <span class="hint" id="hint">Tap two to swap</span>
+    <button class="btn btn-primary" id="submit">Check</button>
+  </div>
+  <div class="history" id="history"></div>
+  <div id="result"></div>
+</div></main>
+
+<footer><div class="wrap">
+  A new puzzle every day at midnight, your time. Country data from <a href="https://github.com/mledoze/countries">mledoze/countries</a> (ODbL). Flags from <a href="https://github.com/lipis/flag-icons">flag-icons</a> (MIT).
+</div></footer>
+
+<dialog id="help">
+  <h2>How to play</h2>
+  <ol>
+    <li>You get five countries and one rule, like "sort by area".</li>
+    <li>Put them in order. Tap two countries to swap them, or use the arrows.</li>
+    <li>Press Check. Countries in the right spot turn green and stay put.</li>
+    <li>You have four tries.</li>
+  </ol>
+  <div class="demo"><b class="g"></b><b></b><b class="g"></b><b></b><b></b></div>
+  <p>Directions use the centre point of each country. Neighbours count countries that share a land border.</p>
+  <button class="btn btn-primary" id="helpClose" style="width:100%;margin-top:8px">Play</button>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const MAX_TRIES = 4;
+  const SITE = location.origin + location.pathname.replace(/index\.html$/, "");
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  const nf = new Intl.NumberFormat("en-US");
+  const ICON = {
+    up: '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+    tick: '<svg class="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'
+  };
+
+  let C, P, META, state, selected = null;
+
+  function localDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dayIndex(launch) {
+    const q = new URLSearchParams(location.search).get("day");
+    if (q && /^\d+$/.test(q)) return Math.max(0, +q - 1);
+    const [y, m, d] = launch.split("-").map(Number);
+    return Math.round((localDay(new Date()) - new Date(y, m - 1, d)) / 864e5);
+  }
+  function fmt(id, cat) {
+    const c = C[id];
+    if (cat === "area") return nf.format(Math.round(c.area)) + " km²";
+    if (cat === "north") return Math.abs(c.lat).toFixed(1) + "° " + (c.lat >= 0 ? "N" : "S");
+    if (cat === "west") return Math.abs(c.lng).toFixed(1) + "° " + (c.lng >= 0 ? "E" : "W");
+    return c.borders === 1 ? "1 neighbour" : c.borders + " neighbours";
+  }
+  function locked(i) {
+    const last = state.tries[state.tries.length - 1];
+    return !!(last && last[i]);
+  }
+
+  async function init() {
+    const [cs, ps] = await Promise.all([
+      fetch("data/countries.json").then(r => r.json()),
+      fetch("data/puzzles.json").then(r => r.json())
+    ]);
+    C = cs; META = ps;
+    let i = dayIndex(ps.launch);
+    i = Math.min(Math.max(i, 0), ps.puzzles.length - 1);
+    P = ps.puzzles[i];
+    state = store.get("lineup-" + P.n, null) || { order: P.start.slice(), tries: [], done: false, won: false };
+    const cat = ps.categories[P.category];
+    $("num").textContent = "No. " + P.n;
+    $("date").textContent = new Date(P.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    $("question").textContent = cat.question;
+    $("scope").textContent = P.region === "World" ? "Five countries from anywhere in the world" : "Five countries from " + P.region;
+    $("endTop").textContent = cat.ends[0] + " first";
+    if (!store.get("lineup-seen", false)) { $("help").showModal(); store.set("lineup-seen", true); }
+    render();
+  }
+
+  function render(animateFrom) {
+    const list = $("list");
+    const before = {};
+    if (animateFrom) list.querySelectorAll(".row").forEach(r => before[r.dataset.id] = r.getBoundingClientRect().top);
+    list.innerHTML = "";
+    state.order.forEach((id, i) => {
+      const c = C[id];
+      const ok = locked(i);
+      const li = document.createElement("li");
+      li.className = "row" + (ok ? " ok" : "") + (state.done ? " done" : "") + (selected === i ? " sel" : "");
+      li.dataset.id = id;
+      li.tabIndex = state.done || ok ? -1 : 0;
+      li.setAttribute("aria-label", (i + 1) + ". " + c.name + (ok ? ", correct" : ""));
+      const sub = state.done ? `<small>${fmt(id, P.category)}</small>` : "";
+      li.innerHTML = `<img class="flag" src="flags/${c.cca2}.svg" alt="" loading="eager"><span class="name">${c.name}${sub}</span>`;
+      if (!state.done && !ok) {
+        const mv = document.createElement("div");
+        mv.className = "moves";
+        mv.innerHTML = `<button class="mv" aria-label="Move ${c.name} up">${ICON.up}</button><button class="mv" aria-label="Move ${c.name} down">${ICON.down}</button>`;
+        const [up, down] = mv.children;
+        up.disabled = freeSlot(i, -1) === -1;
+        down.disabled = freeSlot(i, 1) === -1;
+        up.onclick = e => { e.stopPropagation(); move(i, -1); };
+        down.onclick = e => { e.stopPropagation(); move(i, 1); };
+        li.appendChild(mv);
+        li.onclick = () => tap(i);
+        li.onkeydown = e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(i); }
+          if (e.key === "ArrowUp") { e.preventDefault(); move(i, -1, true); }
+          if (e.key === "ArrowDown") { e.preventDefault(); move(i, 1, true); }
+        };
+      } else if (ok && !state.done) {
+        li.insertAdjacentHTML("beforeend", ICON.tick);
+      }
+      list.appendChild(li);
+    });
+    // Flip animation for swapped rows.
+    if (animateFrom) list.querySelectorAll(".row").forEach(r => {
+      const dy = (before[r.dataset.id] ?? 0) - r.getBoundingClientRect().top;
+      if (!dy) return;
+      r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.7,.2,1)" });
+    });
+    const scale = $("scale");
+    scale.innerHTML = state.order.map((_, i) => `<span style="top:${i * 68 + 30 - 10}px">${i + 1}</span>`).join("");
+    $("tries").innerHTML = Array.from({ length: MAX_TRIES }, (_, i) => `<i class="${i < state.tries.length ? "used" : ""}"></i>`).join("");
+    $("tries").setAttribute("aria-label", (MAX_TRIES - state.tries.length) + " tries left");
+    $("actions").style.display = state.done ? "none" : "";
+    $("history").innerHTML = state.tries.map((t, n) =>
+      `<div class="h">${t.map(g => `<b class="${g ? "g" : ""}"></b>`).join("")}<span>Try ${n + 1}</span></div>`).join("");
+    $("result").innerHTML = state.done ? resultHtml() : "";
+    if (state.done) wireResult();
+  }
+
+  function freeSlot(i, dir) {
+    for (let j = i + dir; j >= 0 && j < state.order.length; j += dir) if (!locked(j)) return j;
+    return -1;
+  }
+  function swap(a, b) {
+    [state.order[a], state.order[b]] = [state.order[b], state.order[a]];
+    store.set("lineup-" + P.n, state);
+  }
+  function move(i, dir, keepFocus) {
+    const j = freeSlot(i, dir);
+    if (j === -1) return;
+    selected = null; swap(i, j); render(true);
+    if (keepFocus) $("list").children[j].focus();
+  }
+  function tap(i) {
+    if (selected === null) { selected = i; render(); return; }
+    if (selected === i) { selected = null; render(); return; }
+    const a = selected; selected = null; swap(a, i); render(true);
+  }
+
+  function submit() {
+    const res = state.order.map((id, i) => id === P.answer[i]);
+    state.tries.push(res);
+    selected = null;
+    const won = res.every(Boolean);
+    if (won || state.tries.length >= MAX_TRIES) {
+      state.done = true; state.won = won;
+      if (!won) state.order = P.answer.slice();
+      recordStats(won, state.tries.length);
+    }
+    store.set("lineup-" + P.n, state);
+    render();
+    if (!state.done) {
+      const g = res.filter(Boolean).length;
+      toast(g === 0 ? "None in the right spot yet" : g + " in the right spot");
+    }
+  }
+
+  function recordStats(won, tries) {
+    const s = store.get("lineup-stats", { played: 0, wins: 0, streak: 0, best: 0, last: 0, dist: [0, 0, 0, 0] });
+    if (s.lastPlayed === P.n) return;
+    s.played++;
+    if (won) {
+      s.wins++; s.dist[tries - 1]++;
+      s.streak = s.last === P.n - 1 ? s.streak + 1 : 1;
+      s.last = P.n;
+    } else s.streak = 0;
+    s.best = Math.max(s.best, s.streak);
+    s.lastPlayed = P.n;
+    store.set("lineup-stats", s);
+  }
+
+  function shareText() {
+    const cat = META.categories[P.category].question.replace("Sort ", "").replace(/^by /, "");
+    const grid = state.tries.map(t => t.map(g => g ? "🟩" : "⬜").join("")).join("\n");
+    const score = state.won ? state.tries.length + "/" + MAX_TRIES : "X/" + MAX_TRIES;
+    return `Lineup No. ${P.n}, ${cat}\n${grid}\n${score}\n${SITE}`;
+  }
+
+  function resultHtml() {
+    const s = store.get("lineup-stats", { played: 0, wins: 0, streak: 0, best: 0 });
+    const head = state.won
+      ? (state.tries.length === 1 ? "First try" : "Solved in " + state.tries.length)
+      : "Not this time";
+    const sub = state.won ? "The values are under each country." : "This is the right order. The values are under each country.";
+    return `<div class="result fade">
+      <h2>${head}</h2><p>${sub}</p>
+      <div class="stats">
+        <div class="stat"><b>${s.played}</b><span>Played</span></div>
+        <div class="stat"><b>${s.played ? Math.round(s.wins / s.played * 100) : 0}%</b><span>Solved</span></div>
+        <div class="stat"><b>${s.streak}</b><span>Streak</span></div>
+        <div class="stat"><b>${s.best}</b><span>Best streak</span></div>
+      </div>
+      <div class="row-btns"><button class="btn btn-primary" id="share">Share result</button><span class="next" id="next"></span></div>
+    </div>`;
+  }
+  function wireResult() {
+    $("share").onclick = async () => {
+      const text = shareText();
+      try {
+        if (navigator.share && matchMedia("(pointer:coarse)").matches) { await navigator.share({ text }); return; }
+        await navigator.clipboard.writeText(text); toast("Copied. Paste it anywhere");
+      } catch { toast("Could not copy"); }
+    };
+    const tick = () => {
+      const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const s = Math.max(0, Math.floor((next - now) / 1000));
+      const el = $("next"); if (!el) return;
+      el.textContent = "Next in " + [s / 3600, (s % 3600) / 60, s % 60].map(v => String(Math.floor(v)).padStart(2, "0")).join(":");
+    };
+    tick(); clearInterval(window.__t); window.__t = setInterval(tick, 1000);
+  }
+
+  let tt;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800);
+  }
+
+  $("submit").onclick = submit;
+  $("helpBtn").onclick = () => $("help").showModal();
+  $("helpClose").onclick = () => $("help").close();
+  init().catch(() => { $("question").textContent = "The puzzle could not load. Try again in a moment."; });
+})();
+</script>
+</body>
+</html>
